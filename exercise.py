@@ -200,21 +200,19 @@ def create_producer_config(
     Returns:
         ProducerConfig 객체
     """
-    # TODO: reliability에 따른 acks 설정
-    # "fast" -> NONE, "balanced" -> LEADER, "safe" -> ALL
+    # reliability에 따른 acks 설정
     if reliability == "fast":
-        acks = None  # TODO
-        retries = None  # TODO: 0
+        acks = AcksMode.NONE
+        retries = 0
     elif reliability == "safe":
-        acks = None  # TODO
-        retries = None  # TODO: 3
+        acks = AcksMode.ALL
+        retries = 3
     else:  # balanced
-        acks = None  # TODO
-        retries = None  # TODO: 1
+        acks = AcksMode.LEADER
+        retries = 1
 
-    # TODO: enable_batching에 따른 설정
-    # True면 linger_ms=100, False면 linger_ms=0
-    linger_ms = None  # TODO
+    # enable_batching에 따른 설정
+    linger_ms = 100 if enable_batching else 0
 
     return ProducerConfig(
         bootstrap_servers=servers,
@@ -263,13 +261,11 @@ def create_consumer_config(
     Returns:
         ConsumerConfig 객체
     """
-    # TODO: read_from_beginning에 따라 auto_offset_reset 설정
-    # True면 EARLIEST, False면 LATEST
-    auto_offset_reset = None  # TODO
+    # read_from_beginning에 따라 auto_offset_reset 설정
+    auto_offset_reset = AutoOffsetReset.EARLIEST if read_from_beginning else AutoOffsetReset.LATEST
 
-    # TODO: manual_commit에 따라 enable_auto_commit 설정
-    # manual_commit이 True면 auto_commit은 False
-    enable_auto_commit = None  # TODO
+    # manual_commit에 따라 enable_auto_commit 설정
+    enable_auto_commit = not manual_commit
 
     return ConsumerConfig(
         bootstrap_servers=servers,
