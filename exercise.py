@@ -304,26 +304,24 @@ def assign_partitions_to_consumers(
     if not consumers:
         return {}
 
-    # TODO: 파티션과 컨슈머 정렬
-    sorted_partitions = None  # TODO
-    sorted_consumers = None  # TODO
+    # 파티션과 컨슈머 정렬
+    sorted_partitions = sorted(partitions)
+    sorted_consumers = sorted(consumers)
 
-    # TODO: 각 컨슈머에게 할당할 파티션 수 계산
-    # 힌트: 파티션 수 / 컨슈머 수 (몫과 나머지 활용)
+    # 각 컨슈머에게 할당할 파티션 수 계산
     num_partitions = len(sorted_partitions)
     num_consumers = len(sorted_consumers)
-    partitions_per_consumer = None  # TODO: 기본 할당량
-    extra_partitions = None  # TODO: 나머지 (앞쪽 컨슈머에 1개씩 추가 할당)
+    partitions_per_consumer = num_partitions // num_consumers
+    extra_partitions = num_partitions % num_consumers
 
-    # TODO: 각 컨슈머에게 파티션 할당
+    # 각 컨슈머에게 파티션 할당
     assignment = {}
     partition_index = 0
 
     for i, consumer in enumerate(sorted_consumers):
         # 앞쪽 컨슈머들은 extra 파티션을 1개씩 더 받음
         count = partitions_per_consumer + (1 if i < extra_partitions else 0)
-        # TODO: consumer에게 partition_index부터 count개 할당
-        assignment[consumer] = None  # TODO
+        assignment[consumer] = sorted_partitions[partition_index:partition_index + count]
         partition_index += count
 
     return assignment
@@ -347,21 +345,22 @@ def calculate_consumer_lag(
             "status": "healthy" | "warning" | "critical"
         }
     """
-    # TODO: 각 파티션별 LAG 계산
+    # 각 파티션별 LAG 계산
     partition_lags = {}
     for partition in current_offsets:
-        # LAG = end_offset - current_offset
-        lag = None  # TODO
+        lag = end_offsets[partition] - current_offsets[partition]
         partition_lags[partition] = lag
 
-    # TODO: 전체 LAG 계산
-    total_lag = None  # TODO: 모든 파티션 LAG 합계
+    # 전체 LAG 계산
+    total_lag = sum(partition_lags.values())
 
-    # TODO: 상태 판단
-    # total_lag == 0: "healthy"
-    # total_lag < 1000: "warning"
-    # total_lag >= 1000: "critical"
-    status = None  # TODO
+    # 상태 판단
+    if total_lag == 0:
+        status = "healthy"
+    elif total_lag < 1000:
+        status = "warning"
+    else:
+        status = "critical"
 
     return {
         "partitions": partition_lags,
