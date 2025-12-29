@@ -57,13 +57,11 @@ def create_topic_config(
     Returns:
         TopicConfig 객체
     """
-    # TODO: retention_hours를 밀리초로 변환 (1시간 = 3600000ms)
-    # retention_hours가 None이면 retention_ms도 None
-    retention_ms = None  # TODO: 구현하세요
+    # retention_hours를 밀리초로 변환 (1시간 = 3600000ms)
+    retention_ms = retention_hours * 3600000 if retention_hours else None
 
-    # TODO: use_compaction에 따라 cleanup_policy 결정
-    # True면 COMPACT, False면 DELETE
-    cleanup_policy = None  # TODO: 구현하세요
+    # use_compaction에 따라 cleanup_policy 결정
+    cleanup_policy = CleanupPolicy.COMPACT if use_compaction else CleanupPolicy.DELETE
 
     return TopicConfig(
         name=name,
@@ -92,21 +90,21 @@ def validate_topic_config(config: TopicConfig, broker_count: int) -> Dict[str, A
     errors = []
     warnings = []
 
-    # TODO: 토픽 이름 검증 (빈 문자열이면 안됨)
-    # 에러 메시지: "토픽 이름은 비어있을 수 없습니다"
-    pass  # TODO: 구현하세요
+    # 토픽 이름 검증 (빈 문자열이면 안됨)
+    if not config.name:
+        errors.append("토픽 이름은 비어있을 수 없습니다")
 
-    # TODO: 파티션 수 검증 (1 이상이어야 함)
-    # 에러 메시지: "파티션 수는 1 이상이어야 합니다"
-    pass  # TODO: 구현하세요
+    # 파티션 수 검증 (1 이상이어야 함)
+    if config.partitions < 1:
+        errors.append("파티션 수는 1 이상이어야 합니다")
 
-    # TODO: 복제 계수 검증 (브로커 수보다 클 수 없음)
-    # 에러 메시지: "복제 계수({config.replication_factor})가 브로커 수({broker_count})보다 큽니다"
-    pass  # TODO: 구현하세요
+    # 복제 계수 검증 (브로커 수보다 클 수 없음)
+    if config.replication_factor > broker_count:
+        errors.append(f"복제 계수({config.replication_factor})가 브로커 수({broker_count})보다 큽니다")
 
-    # TODO: 복제 계수 권장사항 (1이면 경고)
-    # 경고 메시지: "복제 계수가 1이면 데이터 손실 위험이 있습니다"
-    pass  # TODO: 구현하세요
+    # 복제 계수 권장사항 (1이면 경고)
+    if config.replication_factor == 1:
+        warnings.append("복제 계수가 1이면 데이터 손실 위험이 있습니다")
 
     return {
         "valid": len(errors) == 0,
@@ -131,11 +129,12 @@ def calculate_partition(key: str, num_partitions: int) -> int:
     Returns:
         파티션 번호 (0부터 시작)
     """
-    # TODO: 키의 해시값을 계산하고 파티션 수로 나눈 나머지 반환
-    # 힌트: hashlib.md5(key.encode()).hexdigest()로 해시값을 구할 수 있음
-    # 힌트: int(hash_hex, 16)으로 16진수를 정수로 변환
-    # 힌트: 파티션 번호 = 해시값 % num_partitions
-    pass  # TODO: 구현하세요
+    # 키의 해시값 계산
+    hash_hex = hashlib.md5(key.encode()).hexdigest()
+    hash_int = int(hash_hex, 16)
+
+    # 파티션 수로 나눈 나머지 반환
+    return hash_int % num_partitions
 
 
 def simulate_message_distribution(
@@ -152,13 +151,13 @@ def simulate_message_distribution(
     Returns:
         {partition_number: [messages...]} 형태의 딕셔너리
     """
-    # TODO: 각 파티션별 메시지 리스트를 담을 딕셔너리 초기화
-    distribution = {}  # TODO: {0: [], 1: [], 2: [], ...} 형태로 초기화
+    # 각 파티션별 메시지 리스트 초기화
+    distribution = {i: [] for i in range(num_partitions)}
 
-    # TODO: 각 메시지의 키로 파티션을 계산하여 해당 파티션에 추가
-    # 힌트: calculate_partition 함수 사용
+    # 각 메시지의 키로 파티션 계산
     for message in messages:
-        pass  # TODO: 구현하세요
+        partition = calculate_partition(message["key"], num_partitions)
+        distribution[partition].append(message)
 
     return distribution
 
