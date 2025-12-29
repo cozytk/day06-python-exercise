@@ -384,13 +384,11 @@ def serialize_message(key: Any, value: Any) -> Dict[str, bytes]:
     Returns:
         {"key": bytes or None, "value": bytes}
     """
-    # TODO: key 직렬화 (문자열 -> bytes, None은 그대로)
-    # 힌트: key.encode('utf-8') if key else None
-    serialized_key = None  # TODO
+    # key 직렬화 (문자열 -> bytes, None은 그대로)
+    serialized_key = key.encode('utf-8') if key else None
 
-    # TODO: value 직렬화 (딕셔너리 -> JSON -> bytes)
-    # 힌트: json.dumps(value).encode('utf-8')
-    serialized_value = None  # TODO
+    # value 직렬화 (딕셔너리 -> JSON -> bytes)
+    serialized_value = json.dumps(value).encode('utf-8')
 
     return {
         "key": serialized_key,
@@ -409,13 +407,11 @@ def deserialize_message(key: Optional[bytes], value: bytes) -> Dict[str, Any]:
     Returns:
         {"key": str or None, "value": dict}
     """
-    # TODO: key 역직렬화 (bytes -> 문자열, None은 그대로)
-    # 힌트: key.decode('utf-8') if key else None
-    deserialized_key = None  # TODO
+    # key 역직렬화 (bytes -> 문자열, None은 그대로)
+    deserialized_key = key.decode('utf-8') if key else None
 
-    # TODO: value 역직렬화 (bytes -> JSON -> 딕셔너리)
-    # 힌트: json.loads(value.decode('utf-8'))
-    deserialized_value = None  # TODO
+    # value 역직렬화 (bytes -> JSON -> 딕셔너리)
+    deserialized_value = json.loads(value.decode('utf-8'))
 
     return {
         "key": deserialized_key,
